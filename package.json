@@ -1,0 +1,39 @@
+{
+  "name": "dsh-algovault",
+  "version": "0.1.0",
+  "description": "Preconfigured DeepSeek Harness bundle that mounts the AlgoVault MCP server: composite BUY/SELL/HOLD trade calls, market regime, and cross-venue funding arbitrage for perpetual futures.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "skills/algovault-verdicts/SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlgoVaultLabs/dsh-algovault.git"
+  },
+  "homepage": "https://algovault.com/integrations/deepseek-harness",
+  "bugs": {
+    "url": "https://github.com/AlgoVaultLabs/dsh-algovault/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "mcp",
+    "trading",
+    "perpetual-futures",
+    "algovault"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-mcp-client": "0.1.1-rc.2"
+  }
+}

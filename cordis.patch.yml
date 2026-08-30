@@ -1,0 +1,13 @@
+# AlgoVault bundle layer for DeepSeek Harness.
+# Mounts the harness's own MCP client against the AlgoVault Streamable HTTP endpoint.
+# Tools arrive as mcp__algovault__<tool>.
+#
+# Paid tier: add an Authorization header in your profile's own cordis.patch.yml —
+# see README.md. The free tier is anonymous, so no header ships here.
+- insert:
+    - id: mcp-algovault
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: algovault
+        transport: streamable-http
+        url: https://api.algovault.com/mcp?src=dsh-bundle
