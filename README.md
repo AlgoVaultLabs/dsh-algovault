@@ -67,7 +67,7 @@ this bundle never overwrites your key:
 Set `ALGOVAULT_API_KEY` to your key, which looks like `av_live_...`. A patch
 replaces the whole `config`, so restate every field above, not only `headers`.
 
-Current quotas and pricing: [algovault.com/pricing](https://algovault.com/pricing).
+Current quotas and tiers: [api.algovault.com/signup](https://api.algovault.com/signup).
 
 ## Model Experience
 

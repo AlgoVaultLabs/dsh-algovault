@@ -15,7 +15,7 @@
  *   LISTING_CONTRACT_VERDICT=FAIL           exit 1
  *   LISTING_CONTRACT_VERDICT=INDETERMINATE  exit 3
  *
- * Usage: node scripts/check-listing-contract.mjs [--self-test]
+ * Usage: node scripts/check-listing-contract.mjs [--self-test|--links]
  */
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -195,7 +195,43 @@ function selfTest() {
   process.exit(failed ? 1 : 0)
 }
 
+/**
+ * Opt-in network mode: every outbound README link must resolve.
+ *
+ * Kept out of the default path deliberately — it needs the network, so folding
+ * it in would make the contract verdict INDETERMINATE offline for a reason that
+ * has nothing to do with the listing contract. A 405 counts as reachable: the
+ * MCP endpoint is POST-only and answers GET with Method Not Allowed.
+ */
+async function checkLinks() {
+  const readme = readFileSync(resolve(ROOT, 'README.md'), 'utf8')
+  const urls = [...new Set((readme.match(/https:\/\/[^)\s<>`"]+/g) ?? []).map((u) => u.replace(/[.,]$/, '')))]
+  if (!urls.length) {
+    console.log('README carries no outbound links, which is not the expected shape')
+    console.log('LINKS_VERDICT=INDETERMINATE')
+    process.exit(3)
+  }
+  const dead = []
+  for (const url of urls) {
+    let status = 0
+    try {
+      status = (await fetch(url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(20_000) })).status
+    } catch (error) {
+      console.log(`  ??? ${url} (${error.message})`)
+      console.log('LINKS_VERDICT=INDETERMINATE')
+      process.exit(3)
+    }
+    const ok = status < 400 || status === 405
+    console.log(`  ${ok ? 'ok  ' : 'DEAD'} ${status} ${url}`)
+    if (!ok) dead.push(`${url} -> ${status}`)
+  }
+  console.log(`checked ${urls.length} links`)
+  console.log(`LINKS_VERDICT=${dead.length ? 'FAIL' : 'PASS'}`)
+  process.exit(dead.length ? 1 : 0)
+}
+
 if (process.argv.includes('--self-test')) selfTest()
+if (process.argv.includes('--links')) await checkLinks()
 
 let outcome
 try {
